@@ -16,7 +16,7 @@ func TestHealthz(t *testing.T) {
 	handler, cleanup, err := buildServer(config.Config{
 		Env:         "test",
 		TokenSecret: "test-only-32-byte-secret-value-for-ci-1234",
-	}, logger, nil)
+	}, logger, nil, nil)
 	if err != nil {
 		t.Fatalf("buildServer failed: %v", err)
 	}

@@ -31,8 +31,11 @@ type healthResponse struct {
 	Env     string `json:"env"`
 }
 
-func buildServer(cfg config.Config, logger *slog.Logger, publisher domain.EventPublisher) (http.Handler, func(), error) {
-	store := &memoryAdapters{s: db.NewMemoryStore()}
+func buildServer(cfg config.Config, logger *slog.Logger, publisher domain.EventPublisher, backend dataStore) (http.Handler, func(), error) {
+	if backend == nil {
+		backend = db.NewMemoryStore()
+	}
+	store := &storeAdapters{s: backend}
 	limiter := safety.NewRateLimiter(safety.DefaultRateLimitRules())
 
 	authSvc, err := auth.NewService(store, auth.Config{TokenSecret: cfg.TokenSecret})
@@ -174,6 +177,7 @@ func main() {
 		}
 	}
 
+	var backend dataStore
 	if cfg.MongoURI != "" {
 		mc, err := db.ConnectMongo(context.Background(), cfg.MongoURI, 3*time.Second)
 		if err != nil {
@@ -182,14 +186,15 @@ func main() {
 			defer func() { _ = mc.Disconnect(context.Background()) }()
 			mdb := db.DatabaseFromURI(mc, cfg.MongoURI, db.DefaultDatabaseName)
 			if err := db.EnsureIndexes(context.Background(), mdb); err != nil {
-				logger.Warn("failed to ensure mongodb indexes", "error", err)
+				logger.Warn("failed to ensure mongodb indexes; using in-memory dev store", "error", err)
 			} else {
-				logger.Info("mongodb connected and indexes ensured")
+				backend = db.NewMongoStore(mdb)
+				logger.Info("mongodb connected, indexes ensured, persistent MongoStore active")
 			}
 		}
 	}
 
-	handler, cleanup, err := buildServer(cfg, logger, publisher)
+	handler, cleanup, err := buildServer(cfg, logger, publisher, backend)
 	if err != nil {
 		logger.Error("failed to initialize api server", "error", err)
 		os.Exit(1)
