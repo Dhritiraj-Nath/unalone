@@ -1,0 +1,34 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Go backend
+backend/bin/
+backend/tmp/
+*.exe
+*.out
+*.test
+coverage.out
+
+# Mobile / Node
+node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/build/
+mobile/ios/Pods/
+mobile/ios/build/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+*.log
+npm-debug.log*
+yarn-error.log*
