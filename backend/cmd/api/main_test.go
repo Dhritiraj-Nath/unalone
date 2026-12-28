@@ -7,11 +7,20 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/Dhritiraj-Nath/unalone/backend/internal/config"
 )
 
 func TestHealthz(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	handler := newHandler("test", logger)
+	handler, cleanup, err := buildServer(config.Config{
+		Env:         "test",
+		TokenSecret: "test-only-32-byte-secret-value-for-ci-1234",
+	}, logger, nil)
+	if err != nil {
+		t.Fatalf("buildServer failed: %v", err)
+	}
+	defer cleanup()
 
 	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 	rec := httptest.NewRecorder()
