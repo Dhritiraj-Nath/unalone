@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Unalone",
+    "slug": "unalone",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#FFF9F5",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.unalone.mobile",
+      "userInterfaceStyle": "automatic",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Unalone uses your approximate location only when you tap to find nearby public meetups. You can always search by area instead."
+      }
+    },
+    "android": {
+      "package": "app.unalone.mobile",
+      "userInterfaceStyle": "automatic",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFF9F5"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "extra": {
+      "apiBaseUrl": "http://localhost:8080/api/v1"
+    },
+    "plugins": [
+      "expo-asset",
+      "expo-font"
+    ]
+  }
+}
