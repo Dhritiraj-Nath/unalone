@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unalone — Moderator Report Review</title>
+  <style>
+    :root {
+      --bg: #FFFDF5;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --muted: #4B5563;
+      --blue: #2563EB;
+      --blue-dark: #1D4ED8;
+      --blue-soft: #DBEAFE;
+      --blue-ink: #1E3A8A;
+      --yellow: #FFE97D;
+      --yellow-soft: #FEF9C3;
+      --green-soft: #DCFCE7;
+      --green-ink: #166534;
+      --gray-soft: #F3F4F6;
+      --gray-ink: #374151;
+      --red-soft: #FEE2E2;
+      --red-ink: #991B1B;
+      --border: 2.5px solid #111111;
+      --shadow: 4px 4px 0 #111111;
+      --shadow-sm: 2px 2px 0 #111111;
+      --radius: 10px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    body {
+      padding: 20px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border: var(--border);
+      border-radius: 8px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mode-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-demo {
+      background: var(--yellow);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge-live {
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge-status-open {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .badge-status-reviewing {
+      background: var(--blue-soft);
+      color: var(--blue-ink);
+    }
+
+    .badge-status-resolved {
+      background: var(--green-soft);
+      color: var(--green-ink);
+    }
+
+    .badge-status-dismissed {
+      background: var(--gray-soft);
+      color: var(--gray-ink);
+    }
+
+    .badge-target {
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: lowercase;
+      letter-spacing: 0;
+      padding: 3px 8px;
+    }
+
+    /* Notice Banner */
+    .notice {
+      background: var(--yellow);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .notice-tag {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--yellow);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons & Inputs */
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 8px 14px;
+      border: var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 80ms ease, box-shadow 80ms ease, background-color 80ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 #111111;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 #111111;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--blue-dark);
+    }
+
+    .btn-yellow {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .btn-toggle[aria-pressed="true"] {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    .field-textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    /* Connection Bar */
+    .auth-panel {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.4fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .token-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .auth-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .auth-hint {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Alert / Feedback */
+    .feedback {
+      display: none;
+      padding: 11px 16px;
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      font-weight: 700;
+      font-size: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .feedback.show {
+      display: flex;
+    }
+
+    .feedback-error {
+      background: var(--red-soft);
+      color: var(--red-ink);
+    }
+
+    .feedback-success {
+      background: var(--green-soft);
+      color: var(--green-ink);
+    }
+
+    .feedback-info {
+      background: var(--blue-soft);
+      color: var(--blue-ink);
+    }
+
+    /* Filters */
+    .toolbar {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      min-height: 38px;
+      padding: 6px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--surface);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 80ms ease, transform 80ms ease;
+    }
+
+    .filter-pill:hover {
+      background: var(--yellow-soft);
+    }
+
+    .filter-pill[aria-pressed="true"] {
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-right .field-select {
+      width: auto;
+      min-height: 38px;
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+
+    /* Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.92fr) minmax(340px, 1.38fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border-radius: calc(var(--radius) - 2.5px) calc(var(--radius) - 2.5px) 0 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .panel-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Queue List */
+    .report-list {
+      list-style: none;
+      margin: 0;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 660px;
+      overflow-y: auto;
+    }
+
+    .report-item-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 80ms ease, box-shadow 80ms ease, background-color 80ms ease;
+    }
+
+    .report-item-btn:hover {
+      background: var(--yellow-soft);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .report-item-btn[aria-current="true"] {
+      background: var(--yellow);
+      box-shadow: 3px 3px 0 #111111;
+    }
+
+    .report-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .report-item-reason {
+      font-weight: 800;
+      font-size: 14px;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .report-item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Detail Panel */
+    .detail-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .detail-id {
+      margin: 4px 0 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .detail-reason {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .meta-box {
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .claim-box {
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--yellow-soft);
+      padding: 14px;
+    }
+
+    .claim-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--yellow);
+      border: 1.5px solid var(--ink);
+      border-radius: 4px;
+      padding: 2px 7px;
+      margin-bottom: 8px;
+    }
+
+    .claim-text {
+      margin: 0;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .review-form {
+      border-top: var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-disclaimer {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .char-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Audit Log */
+    .audit-card {
+      padding: 14px 18px;
+    }
+
+    .audit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .audit-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .audit-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .audit-item {
+      padding: 6px 10px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: var(--bg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      padding-bottom: 10px;
+    }
+
+    @media (max-width: 880px) {
+      body {
+        padding: 12px;
+      }
+      .auth-grid {
+        grid-template-columns: 1fr;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .report-list {
+        max-height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="card topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">U</span>
+        <div>
+          <h1>Unalone Moderator Review</h1>
+          <p class="brand-sub">Standalone report triage console — separate from the consumer mobile app</p>
+        </div>
+      </div>
+
+      <div class="mode-controls">
+        <span id="modeBadge" class="badge badge-demo" role="status" aria-live="polite">DEMO DATA</span>
+        <button id="demoToggleBtn" type="button" class="btn btn-sm btn-toggle" aria-pressed="true">
+          Demo preview: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- Required safety notice -->
+    <div class="notice" role="note">
+      <span class="notice-tag">Policy</span>
+      <span>Unverified reports are not proof of misconduct. Do not log or share private venue coordinates.</span>
+    </div>
+
+    <!-- Auth & Endpoint Configuration -->
+    <section class="card auth-panel" aria-label="Moderator authentication">
+      <div class="auth-grid">
+        <div class="field-group">
+          <label class="field-label" for="apiBaseInput">API Base URL</label>
+          <input
+            id="apiBaseInput"
+            class="field-input mono"
+            type="url"
+            value="http://localhost:8080/api/v1"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="tokenInput">Moderator Bearer Token</label>
+          <div class="token-row">
+            <input
+              id="tokenInput"
+              class="field-input mono"
+              type="password"
+              placeholder="Paste moderator JWT access token"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="toggleTokenVisBtn" type="button" class="btn btn-sm" aria-pressed="false" aria-label="Show token">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-actions">
+          <button id="connectBtn" type="button" class="btn btn-primary">Save &amp; Connect</button>
+          <button id="clearTokenBtn" type="button" class="btn">Clear</button>
+        </div>
+      </div>
+
+      <p class="auth-hint">
+        <span>Token is stored in <code class="mono">sessionStorage</code> only — cleared when this tab closes, never hardcoded.</span>
+        <span id="tokenStatus" class="mono">No token saved</span>
+      </p>
+    </section>
+
+    <!-- Live Feedback Banner -->
+    <div id="feedbackBanner" class="feedback" role="status" aria-live="polite">
+      <span id="feedbackText"></span>
+      <button id="dismissFeedbackBtn" type="button" class="btn btn-sm" aria-label="Dismiss notification">Dismiss</button>
+    </div>
+
+    <!-- Filter Bar -->
+    <section class="card toolbar" aria-label="Filter reports">
+      <div class="filter-group" role="group" aria-label="Status filter">
+        <button type="button" class="filter-pill" data-status="all" aria-pressed="true">All</button>
+        <button type="button" class="filter-pill" data-status="open" aria-pressed="false">Open</button>
+        <button type="button" class="filter-pill" data-status="reviewing" aria-pressed="false">Reviewing</button>
+        <button type="button" class="filter-pill" data-status="resolved" aria-pressed="false">Resolved</button>
+        <button type="button" class="filter-pill" data-status="dismissed" aria-pressed="false">Dismissed</button>
+      </div>
+
+      <div class="toolbar-right">
+        <label class="sr-only" for="targetTypeFilter">Target type</label>
+        <select id="targetTypeFilter" class="field-select" aria-label="Filter by target type">
+          <option value="">All targets</option>
+          <option value="user">user</option>
+          <option value="meetup">meetup</option>
+          <option value="message">message</option>
+        </select>
+        <button id="refreshBtn" type="button" class="btn btn-sm btn-yellow">Refresh</button>
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace -->
+    <main class="workspace">
+      <!-- Report Queue -->
+      <section class="card" aria-label="Report queue">
+        <div class="panel-header">
+          <h2 class="panel-title">Reports Queue</h2>
+          <span id="queueCount" class="panel-meta">0 items</span>
+        </div>
+        <div id="queueEmpty" class="empty-state" hidden></div>
+        <ul id="reportList" class="report-list"></ul>
+      </section>
+
+      <!-- Report Detail & Moderation Action -->
+      <section class="card" aria-label="Selected report details">
+        <div class="panel-header">
+          <h2 class="panel-title">Report Detail &amp; Review</h2>
+          <span id="detailSource" class="panel-meta">Select a report</span>
+        </div>
+
+        <div id="detailEmpty" class="empty-state">
+          Select a report from the queue to inspect submitted details and record a review status.
+        </div>
+
+        <div id="detailBody" class="detail-body" hidden>
+          <div class="detail-head">
+            <div>
+              <h3 id="detailReason" class="detail-reason"></h3>
+              <p id="detailId" class="detail-id"></p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span id="detailTargetBadge" class="badge badge-target"></span>
+              <span id="detailStatusBadge" class="badge"></span>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-box">
+              <div class="meta-label">Target ID</div>
+              <div id="detailTargetId" class="meta-value mono"></div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Reporter ID</div>
+              <div id="detailReporterId" class="meta-value mono"></div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Submitted</div>
+              <div id="detailCreatedAt" class="meta-value"></div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Last Updated</div>
+              <div id="detailUpdatedAt" class="meta-value"></div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Reviewed By</div>
+              <div id="detailReviewedBy" class="meta-value mono"></div>
+            </div>
+          </div>
+
+          <div class="claim-box">
+            <span class="claim-label">Unverified submitted details</span>
+            <p id="detailText" class="claim-text"></p>
+          </div>
+
+          <form id="reviewForm" class="review-form">
+            <p class="review-disclaimer">
+              Updating a report records moderation status and notes only. It does not automatically suspend or modify the reported user, meetup, or message.
+            </p>
+
+            <div class="field-group">
+              <label class="field-label" for="reviewStatusSelect">Review Status</label>
+              <select id="reviewStatusSelect" class="field-select" required>
+                <option value="open">open — Needs initial triage</option>
+                <option value="reviewing">reviewing — Actively investigating</option>
+                <option value="resolved">resolved — Review completed</option>
+                <option value="dismissed">dismissed — No policy violation found</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <div class="form-row">
+                <label class="field-label" for="moderatorNotesInput">Moderator Notes</label>
+                <span id="notesCount" class="char-count">0 / 2000</span>
+              </div>
+              <textarea
+                id="moderatorNotesInput"
+                class="field-textarea"
+                maxlength="2000"
+                placeholder="Document factual review context and follow-up actions. Do not include private venue coordinates or personal live locations."
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button id="saveReviewBtn" type="submit" class="btn btn-primary">Save Review</button>
+              <button id="reloadReportBtn" type="button" class="btn">Reload Report</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- In-Session Audit Summary (no notes, details, or coordinates) -->
+    <section class="card audit-card" aria-label="Session review log">
+      <div class="audit-head">
+        <h2>Session Audit Log</h2>
+        <span class="panel-meta">Metadata only — excludes free-text details, notes, and coordinates</span>
+      </div>
+      <ul id="auditList" class="audit-list">
+        <li class="audit-item"><span>No review actions recorded in this session yet.</span></li>
+      </ul>
+    </section>
+
+    <footer class="footer-note">
+      Unalone Moderator Console · Strictly connects only to <code class="mono">GET/PATCH /api/v1/admin/reports</code> · Zero external dependencies
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TOKEN_KEY = "unalone_mod_token";
+      const API_BASE_KEY = "unalone_mod_api_base";
+      const DEFAULT_API_BASE = "http://localhost:8080/api/v1";
+      const MAX_NOTES_LEN = 2000;
+
+      const STATUS_LABELS = {
+        open: "Open",
+        reviewing: "Reviewing",
+        resolved: "Resolved",
+        dismissed: "Dismissed",
+      };
+
+      const STATUS_MARKERS = {
+        open: "●",
+        reviewing: "◐",
+        resolved: "✓",
+        dismissed: "—",
+      };
+
+      // Clearly synthetic demo records for inspecting the console before connecting.
+      // Contains no real user data, private addresses, or exact venue coordinates.
+      const DEMO_SEED = [
+        {
+          id: "rpt_demo_01open8a4c",
+          reporter_id: "usr_demo_reporter_01",
+          target_type: "meetup",
+          target_id: "mtp_demo_coffee_walk",
+          reason: "Listing description asks attendees to move off-app before joining",
+          details: "Reporter noted the meetup description invites people to message an external handle before approval. Needs moderator check against public-venue guidelines.",
+          status: "open",
+          moderator_notes: "",
+          reviewed_by: "",
+          created_at: "2026-12-28T18:10:00Z",
+          updated_at: "2026-12-28T18:10:00Z",
+        },
+        {
+          id: "rpt_demo_02revw3b9f",
+          reporter_id: "usr_demo_reporter_02",
+          target_type: "message",
+          target_id: "msg_demo_chat_0421",
+          reason: "Repeated unsolicited promotional links in group chat",
+          details: "Reporter flagged two messages promoting a paid ticket event unrelated to the study group. Context check in progress with creator.",
+          status: "reviewing",
+          moderator_notes: "Requested confirmation from meetup context; awaiting review of prior chat history window.",
+          reviewed_by: "usr_mod_demo_alex",
+          created_at: "2026-12-28T14:22:00Z",
+          updated_at: "2026-12-28T16:05:00Z",
+        },
+        {
+          id: "rpt_demo_03rslv7d12",
+          reporter_id: "usr_demo_reporter_03",
+          target_type: "user",
+          target_id: "usr_demo_target_19",
+          reason: "Disruptive language after join request was declined",
+          details: "Reporter stated comments became unkind after a meetup reached capacity. Moderator reminded parties of community guidelines and confirmed bilateral block works.",
+          status: "resolved",
+          moderator_notes: "Reviewed context, sent reminder of respectful conduct policy, and verified block flow. No further escalation needed.",
+          reviewed_by: "usr_mod_demo_alex",
+          created_at: "2026-12-27T19:40:00Z",
+          updated_at: "2026-12-28T09:15:00Z",
+        },
+        {
+          id: "rpt_demo_04dsmsc501",
+          reporter_id: "usr_demo_reporter_04",
+          target_type: "meetup",
+          target_id: "mtp_demo_board_games",
+          reason: "Venue looked unfamiliar to reporter",
+          details: "Submitted report stating the venue name was not recognized. Confirmed it is a well-known public library meeting space with approximate discovery pin only.",
+          status: "dismissed",
+          moderator_notes: "Public venue checked; discovery response only exposes approximate area. No violation observed.",
+          reviewed_by: "usr_mod_demo_sam",
+          created_at: "2026-12-26T11:30:00Z",
+          updated_at: "2026-12-26T15:00:00Z",
+        },
+      ];
+
+      const state = {
+        demoMode: true,
+        statusFilter: "all",
+        targetTypeFilter: "",
+        reports: [],
+        demoRecords: DEMO_SEED.map((item) => ({ ...item })),
+        selectedId: null,
+        selectedReport: null,
+        loadingList: false,
+        loadingDetail: false,
+        saving: false,
+        auditEntries: [],
+      };
+
+      // DOM refs
+      const el = {
+        modeBadge: document.getElementById("modeBadge"),
+        demoToggleBtn: document.getElementById("demoToggleBtn"),
+        apiBaseInput: document.getElementById("apiBaseInput"),
+        tokenInput: document.getElementById("tokenInput"),
+        toggleTokenVisBtn: document.getElementById("toggleTokenVisBtn"),
+        connectBtn: document.getElementById("connectBtn"),
+        clearTokenBtn: document.getElementById("clearTokenBtn"),
+        tokenStatus: document.getElementById("tokenStatus"),
+        feedbackBanner: document.getElementById("feedbackBanner"),
+        feedbackText: document.getElementById("feedbackText"),
+        dismissFeedbackBtn: document.getElementById("dismissFeedbackBtn"),
+        filterPills: Array.from(document.querySelectorAll(".filter-pill")),
+        targetTypeFilter: document.getElementById("targetTypeFilter"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        queueCount: document.getElementById("queueCount"),
+        queueEmpty: document.getElementById("queueEmpty"),
+        reportList: document.getElementById("reportList"),
+        detailSource: document.getElementById("detailSource"),
+        detailEmpty: document.getElementById("detailEmpty"),
+        detailBody: document.getElementById("detailBody"),
+        detailReason: document.getElementById("detailReason"),
+        detailId: document.getElementById("detailId"),
+        detailTargetBadge: document.getElementById("detailTargetBadge"),
+        detailStatusBadge: document.getElementById("detailStatusBadge"),
+        detailTargetId: document.getElementById("detailTargetId"),
+        detailReporterId: document.getElementById("detailReporterId"),
+        detailCreatedAt: document.getElementById("detailCreatedAt"),
+        detailUpdatedAt: document.getElementById("detailUpdatedAt"),
+        detailReviewedBy: document.getElementById("detailReviewedBy"),
+        detailText: document.getElementById("detailText"),
+        reviewForm: document.getElementById("reviewForm"),
+        reviewStatusSelect: document.getElementById("reviewStatusSelect"),
+        moderatorNotesInput: document.getElementById("moderatorNotesInput"),
+        notesCount: document.getElementById("notesCount"),
+        saveReviewBtn: document.getElementById("saveReviewBtn"),
+        reloadReportBtn: document.getElementById("reloadReportBtn"),
+        auditList: document.getElementById("auditList"),
+      };
+
+      // Session storage helpers (token never stored in localStorage or hardcoded)
+      function getStoredToken() {
+        try {
+          return (sessionStorage.getItem(TOKEN_KEY) || "").trim();
+        } catch {
+          return "";
+        }
+      }
+
+      function setStoredToken(token) {
+        try {
+          if (token) {
+            sessionStorage.setItem(TOKEN_KEY, token);
+          } else {
+            sessionStorage.removeItem(TOKEN_KEY);
+          }
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
+
+      function getApiBase() {
+        const raw = (el.apiBaseInput.value || DEFAULT_API_BASE).trim();
+        return raw.replace(/\/+$/, "");
+      }
+
+      function saveApiBase() {
+        try {
+          sessionStorage.setItem(API_BASE_KEY, getApiBase());
+        } catch {
+          // Ignore
+        }
+      }
+
+      function updateTokenStatus() {
+        const token = getStoredToken();
+        if (!token) {
+          el.tokenStatus.textContent = "No token saved";
+          return;
+        }
+        el.tokenStatus.textContent = `Token active in session (${token.length} chars)`;
+      }
+
+      function setMode(demoMode) {
+        state.demoMode = Boolean(demoMode);
+        el.demoToggleBtn.setAttribute("aria-pressed", String(state.demoMode));
+        el.demoToggleBtn.textContent = state.demoMode ? "Demo preview: ON" : "Demo preview: OFF";
+
+        if (state.demoMode) {
+          el.modeBadge.className = "badge badge-demo";
+          el.modeBadge.textContent = "DEMO DATA";
+        } else {
+          el.modeBadge.className = "badge badge-live";
+          el.modeBadge.textContent = "LIVE API";
+        }
+      }
+
+      function showFeedback(message, kind = "info") {
+        el.feedbackText.textContent = message;
+        el.feedbackBanner.className = `feedback show feedback-${kind}`;
+      }
+
+      function clearFeedback() {
+        el.feedbackBanner.className = "feedback";
+        el.feedbackText.textContent = "";
+      }
+
+      function formatTime(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return d.toLocaleString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function applyStatusBadge(node, status) {
+        const safeStatus = STATUS_LABELS[status] ? status : "open";
+        node.className = `badge badge-status-${safeStatus}`;
+        node.textContent = `${STATUS_MARKERS[safeStatus]} ${STATUS_LABELS[safeStatus]}`;
+      }
+
+      function sanitizeText(value) {
+        if (value == null) return "";
+        return String(value);
+      }
+
+      function updateNotesCount() {
+        const len = el.moderatorNotesInput.value.length;
+        el.notesCount.textContent = `${len} / ${MAX_NOTES_LEN}`;
+      }
+
+      function appendAudit(action, reportId, fromStatus, toStatus) {
+        const entry = {
+          time: new Date().toLocaleTimeString(undefined, {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          }),
+          mode: state.demoMode ? "DEMO" : "LIVE",
+          action,
+          reportId,
+          fromStatus,
+          toStatus,
+        };
+        state.auditEntries.unshift(entry);
+        if (state.auditEntries.length > 12) {
+          state.auditEntries.length = 12;
+        }
+        renderAudit();
+      }
+
+      function renderAudit() {
+        el.auditList.textContent = "";
+        if (state.auditEntries.length === 0) {
+          const li = document.createElement("li");
+          li.className = "audit-item";
+          const span = document.createElement("span");
+          span.textContent = "No review actions recorded in this session yet.";
+          li.appendChild(span);
+          el.auditList.appendChild(li);
+          return;
+        }
+        for (const item of state.auditEntries) {
+          const li = document.createElement("li");
+          li.className = "audit-item";
+
+          const left = document.createElement("span");
+          left.textContent = `[${item.mode}] ${item.action} · ${item.reportId}`;
+
+          const right = document.createElement("span");
+          right.textContent = item.fromStatus && item.toStatus
+            ? `${item.fromStatus} -> ${item.toStatus} · ${item.time}`
+            : item.time;
+
+          li.appendChild(left);
+          li.appendChild(right);
+          el.auditList.appendChild(li);
+        }
+      }
+
+      function authHeaders(withJSON = false) {
+        const token = getStoredToken();
+        const headers = {};
+        if (token) {
+          headers["Authorization"] = `Bearer ${token}`;
+        }
+        if (withJSON) {
+          headers["Content-Type"] = "application/json";
+        }
+        return headers;
+      }
+
+      async function apiRequest(path, options = {}) {
+        const url = `${getApiBase()}${path}`;
+        const response = await fetch(url, options);
+        let data = null;
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          data = await response.json().catch(() => null);
+        }
+
+        if (!response.ok) {
+          const serverMsg = data && typeof data.error === "string" ? data.error : "";
+          if (response.status === 401) {
+            throw new Error(serverMsg || "401 Unauthorized — check your moderator bearer token.");
+          }
+          if (response.status === 403) {
+            throw new Error(serverMsg || "403 Forbidden — moderator role is required to access reports.");
+          }
+          if (response.status === 404) {
+            throw new Error(serverMsg || "404 Not Found — report no longer exists.");
+          }
+          if (response.status === 429) {
+            throw new Error(serverMsg || "429 Rate Limited — wait briefly and retry.");
+          }
+          throw new Error(serverMsg || `Request failed with HTTP ${response.status}.`);
+        }
+        return data;
+      }
+
+      function renderQueue() {
+        el.reportList.textContent = "";
+        const count = state.reports.length;
+        el.queueCount.textContent = `${count} ${count === 1 ? "item" : "items"}`;
+
+        if (state.loadingList) {
+          el.queueEmpty.hidden = false;
+          el.queueEmpty.textContent = "Loading reports…";
+          return;
+        }
+
+        if (count === 0) {
+          el.queueEmpty.hidden = false;
+          el.queueEmpty.textContent = state.demoMode
+            ? "No demo reports match the selected filter."
+            : getStoredToken()
+              ? "No reports match the selected filter."
+              : "Paste a moderator bearer token and click Save & Connect, or toggle Demo preview ON.";
+          return;
+        }
+
+        el.queueEmpty.hidden = true;
+
+        for (const report of state.reports) {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "report-item-btn";
+          if (report.id === state.selectedId) {
+            btn.setAttribute("aria-current", "true");
+          }
+          btn.addEventListener("click", () => selectReport(report.id));
+
+          const top = document.createElement("div");
+          top.className = "report-item-top";
+
+          const targetBadge = document.createElement("span");
+          targetBadge.className = "badge badge-target";
+          targetBadge.textContent = sanitizeText(report.target_type);
+
+          const statusBadge = document.createElement("span");
+          applyStatusBadge(statusBadge, report.status);
+
+          top.appendChild(targetBadge);
+          top.appendChild(statusBadge);
+
+          const reason = document.createElement("p");
+          reason.className = "report-item-reason";
+          reason.textContent = sanitizeText(report.reason);
+
+          const foot = document.createElement("div");
+          foot.className = "report-item-foot";
+
+          const idSpan = document.createElement("span");
+          idSpan.className = "mono";
+          const rawId = sanitizeText(report.id);
+          idSpan.textContent = rawId.length > 20 ? `${rawId.slice(0, 18)}…` : rawId;
+
+          const timeSpan = document.createElement("span");
+          timeSpan.textContent = formatTime(report.created_at);
+
+          foot.appendChild(idSpan);
+          foot.appendChild(timeSpan);
+
+          btn.appendChild(top);
+          btn.appendChild(reason);
+          btn.appendChild(foot);
+          li.appendChild(btn);
+          el.reportList.appendChild(li);
+        }
+      }
+
+      function renderDetail() {
+        const report = state.selectedReport;
+        if (!report) {
+          el.detailEmpty.hidden = false;
+          el.detailBody.hidden = true;
+          el.detailSource.textContent = state.loadingDetail ? "Loading…" : "Select a report";
+          return;
+        }
+
+        el.detailEmpty.hidden = true;
+        el.detailBody.hidden = false;
+        el.detailSource.textContent = state.loadingDetail
+          ? "Refreshing…"
+          : state.demoMode
+            ? "DEMO DATA (not persisted)"
+            : "LIVE API";
+
+        el.detailReason.textContent = sanitizeText(report.reason);
+        el.detailId.textContent = sanitizeText(report.id);
+
+        el.detailTargetBadge.textContent = sanitizeText(report.target_type);
+        applyStatusBadge(el.detailStatusBadge, report.status);
+
+        el.detailTargetId.textContent = sanitizeText(report.target_id);
+        el.detailReporterId.textContent = sanitizeText(report.reporter_id);
+        el.detailCreatedAt.textContent = formatTime(report.created_at);
+        el.detailUpdatedAt.textContent = formatTime(report.updated_at);
+        el.detailReviewedBy.textContent = report.reviewed_by ? sanitizeText(report.reviewed_by) : "Not reviewed yet";
+
+        el.detailText.textContent = report.details && report.details.trim()
+          ? sanitizeText(report.details)
+          : "No additional details were submitted with this report.";
+
+        el.reviewStatusSelect.value = STATUS_LABELS[report.status] ? report.status : "open";
+        el.moderatorNotesInput.value = sanitizeText(report.moderator_notes);
+        updateNotesCount();
+      }
+
+      function filterDemoRecords() {
+        return state.demoRecords
+          .filter((r) => {
+            if (state.statusFilter !== "all" && r.status !== state.statusFilter) return false;
+            if (state.targetTypeFilter && r.target_type !== state.targetTypeFilter) return false;
+            return true;
+          })
+          .sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+      }
+
+      async function loadReports() {
+        state.loadingList = true;
+        renderQueue();
+
+        try {
+          if (state.demoMode) {
+            state.reports = filterDemoRecords();
+          } else {
+            if (!getStoredToken()) {
+              state.reports = [];
+              state.selectedId = null;
+              state.selectedReport = null;
+              showFeedback("Enter a Moderator Bearer Token to load live reports, or turn Demo preview ON.", "info");
+              return;
+            }
+            const params = new URLSearchParams();
+            if (state.statusFilter !== "all") {
+              params.set("status", state.statusFilter);
+            }
+            if (state.targetTypeFilter) {
+              params.set("target_type", state.targetTypeFilter);
+            }
+            const qs = params.toString() ? `?${params.toString()}` : "";
+            const data = await apiRequest(`/admin/reports${qs}`, {
+              method: "GET",
+              headers: authHeaders(false),
+            });
+            state.reports = Array.isArray(data && data.reports) ? data.reports : [];
+          }
+
+          if (state.selectedId && !state.reports.some((r) => r.id === state.selectedId)) {
+            state.selectedId = null;
+            state.selectedReport = null;
+          }
+          if (!state.selectedId && state.reports.length > 0) {
+            state.selectedId = state.reports[0].id;
+            state.selectedReport = { ...state.reports[0] };
+          }
+        } catch (err) {
+          state.reports = [];
+          state.selectedId = null;
+          state.selectedReport = null;
+          showFeedback(err instanceof Error ? err.message : "Failed to load reports.", "error");
+        } finally {
+          state.loadingList = false;
+          renderQueue();
+          renderDetail();
+        }
+      }
+
+      async function selectReport(reportId, forceRemote = true) {
+        state.selectedId = reportId;
+        const summary = state.reports.find((r) => r.id === reportId) || null;
+        state.selectedReport = summary ? { ...summary } : null;
+        renderQueue();
+
+        if (state.demoMode || !forceRemote) {
+          const found = state.demoRecords.find((r) => r.id === reportId);
+          if (state.demoMode && found) {
+            state.selectedReport = { ...found };
+          }
+          renderDetail();
+          return;
+        }
+
+        state.loadingDetail = true;
+        renderDetail();
+        try {
+          const report = await apiRequest(`/admin/reports/${encodeURIComponent(reportId)}`, {
+            method: "GET",
+            headers: authHeaders(false),
+          });
+          if (report && report.id) {
+            state.selectedReport = report;
+            const idx = state.reports.findIndex((r) => r.id === report.id);
+            if (idx !== -1) state.reports[idx] = report;
+            appendAudit("GET detail", report.id, "", "");
+          }
+        } catch (err) {
+          showFeedback(err instanceof Error ? err.message : "Failed to fetch report detail.", "error");
+        } finally {
+          state.loadingDetail = false;
+          renderQueue();
+          renderDetail();
+        }
+      }
+
+      async function saveReview(event) {
+        event.preventDefault();
+        if (!state.selectedReport || state.saving) return;
+
+        const targetId = state.selectedReport.id;
+        const prevStatus = state.selectedReport.status;
+        const nextStatus = el.reviewStatusSelect.value;
+        const moderatorNotes = el.moderatorNotesInput.value.trim();
+
+        if (moderatorNotes.length > MAX_NOTES_LEN) {
+          showFeedback(`Moderator notes must not exceed ${MAX_NOTES_LEN} characters.`, "error");
+          return;
+        }
+
+        state.saving = true;
+        el.saveReviewBtn.disabled = true;
+        el.saveReviewBtn.textContent = "Saving…";
+
+        try {
+          if (state.demoMode) {
+            const idx = state.demoRecords.findIndex((r) => r.id === targetId);
+            if (idx === -1) throw new Error("Demo report not found.");
+            const updated = {
+              ...state.demoRecords[idx],
+              status: nextStatus,
+              moderator_notes: moderatorNotes,
+              reviewed_by: "usr_mod_demo_you",
+              updated_at: new Date().toISOString(),
+            };
+            state.demoRecords[idx] = updated;
+            state.selectedReport = { ...updated };
+            state.reports = filterDemoRecords();
+            if (!state.reports.some((r) => r.id === targetId)) {
+              state.selectedId = targetId;
+            }
+            appendAudit("PATCH review", targetId, prevStatus, nextStatus);
+            showFeedback(`Demo review updated: ${targetId} marked "${nextStatus}" (local preview only).`, "success");
+          } else {
+            const updated = await apiRequest(`/admin/reports/${encodeURIComponent(targetId)}`, {
+              method: "PATCH",
+              headers: authHeaders(true),
+              body: JSON.stringify({
+                status: nextStatus,
+                moderator_notes: moderatorNotes,
+              }),
+            });
+            state.selectedReport = updated;
+            const listIdx = state.reports.findIndex((r) => r.id === targetId);
+            if (listIdx !== -1) {
+              if (state.statusFilter !== "all" && updated.status !== state.statusFilter) {
+                state.reports.splice(listIdx, 1);
+              } else {
+                state.reports[listIdx] = updated;
+              }
+            }
+            appendAudit("PATCH review", targetId, prevStatus, updated.status);
+            showFeedback(`Saved review for ${targetId} (status: ${updated.status}).`, "success");
+          }
+        } catch (err) {
+          showFeedback(err instanceof Error ? err.message : "Failed to save review.", "error");
+        } finally {
+          state.saving = false;
+          el.saveReviewBtn.disabled = false;
+          el.saveReviewBtn.textContent = "Save Review";
+          renderQueue();
+          renderDetail();
+        }
+      }
+
+      // Event wiring
+      el.demoToggleBtn.addEventListener("click", () => {
+        clearFeedback();
+        setMode(!state.demoMode);
+        state.selectedId = null;
+        state.selectedReport = null;
+        loadReports();
+      });
+
+      el.toggleTokenVisBtn.addEventListener("click", () => {
+        const isHidden = el.tokenInput.type === "password";
+        el.tokenInput.type = isHidden ? "text" : "password";
+        el.toggleTokenVisBtn.textContent = isHidden ? "Hide" : "Show";
+        el.toggleTokenVisBtn.setAttribute("aria-pressed", String(isHidden));
+        el.toggleTokenVisBtn.setAttribute("aria-label", isHidden ? "Hide token" : "Show token");
+      });
+
+      el.connectBtn.addEventListener("click", () => {
+        saveApiBase();
+        const rawToken = el.tokenInput.value.trim();
+        if (!rawToken && !getStoredToken()) {
+          showFeedback("Paste a moderator Bearer token first, or use Demo preview.", "info");
+          return;
+        }
+        if (rawToken) {
+          setStoredToken(rawToken);
+          el.tokenInput.value = "";
+        }
+        updateTokenStatus();
+        clearFeedback();
+        setMode(false);
+        state.selectedId = null;
+        state.selectedReport = null;
+        loadReports();
+      });
+
+      el.clearTokenBtn.addEventListener("click", () => {
+        setStoredToken("");
+        el.tokenInput.value = "";
+        updateTokenStatus();
+        if (!state.demoMode) {
+          state.reports = [];
+          state.selectedId = null;
+          state.selectedReport = null;
+          renderQueue();
+          renderDetail();
+        }
+        showFeedback("Cleared moderator token from sessionStorage.", "info");
+      });
+
+      el.dismissFeedbackBtn.addEventListener("click", clearFeedback);
+
+      for (const pill of el.filterPills) {
+        pill.addEventListener("click", () => {
+          const next = pill.getAttribute("data-status") || "all";
+          state.statusFilter = next;
+          for (const other of el.filterPills) {
+            other.setAttribute("aria-pressed", String(other === pill));
+          }
+          clearFeedback();
+          loadReports();
+        });
+      }
+
+      el.targetTypeFilter.addEventListener("change", () => {
+        state.targetTypeFilter = el.targetTypeFilter.value;
+        clearFeedback();
+        loadReports();
+      });
+
+      el.refreshBtn.addEventListener("click", () => {
+        clearFeedback();
+        loadReports();
+      });
+
+      el.moderatorNotesInput.addEventListener("input", updateNotesCount);
+      el.reviewForm.addEventListener("submit", saveReview);
+      el.reloadReportBtn.addEventListener("click", () => {
+        if (!state.selectedId) return;
+        clearFeedback();
+        selectReport(state.selectedId, true);
+      });
+
+      // Init
+      try {
+        const savedBase = sessionStorage.getItem(API_BASE_KEY);
+        if (savedBase) el.apiBaseInput.value = savedBase;
+      } catch {
+        // Ignore
+      }
+
+      updateTokenStatus();
+      setMode(!getStoredToken());
+      renderAudit();
+      loadReports();
+    })();
+  </script>
+</body>
+</html>
